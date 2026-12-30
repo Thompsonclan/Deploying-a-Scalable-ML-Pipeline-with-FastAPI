@@ -1,7 +1,9 @@
 import pickle
-from sklearn.metrics import fbeta_score, precision_score, recall_score
+from sklearn.metrics import fbeta_score, precision_score, recall_score, make_scorer
 from ml.data import process_data
-# TODO: add necessary import
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import GridSearchCV
+
 
 # Optional: implement hyperparameter tuning.
 def train_model(X_train, y_train):
@@ -19,8 +21,26 @@ def train_model(X_train, y_train):
     model
         Trained machine learning model.
     """
-    # TODO: implement the function
-    pass
+
+    params = {
+        "n_estimators": [100, 500, 1000],
+        "max_depth": [None, 5, 15],
+        "min_samples_split": [2, 5, 10]
+    }
+
+    scorer = make_scorer(fbeta_score, beta=1)
+
+    grid = GridSearchCV(
+        RandomForestClassifier(random_state=35),
+        param_grid=params,
+        scoring=scorer
+    )
+
+    grid.fit(X_train, y_train)
+
+    best_clf = grid.best_estimator_
+
+    return best_clf
 
 
 def compute_model_metrics(y, preds):
@@ -50,7 +70,7 @@ def inference(model, X):
 
     Inputs
     ------
-    model : ???
+    model : RandomForest
         Trained machine learning model.
     X : np.array
         Data used for prediction.
@@ -59,8 +79,8 @@ def inference(model, X):
     preds : np.array
         Predictions from the model.
     """
-    # TODO: implement the function
-    pass
+    preds = model.predict(X)
+    return preds
 
 def save_model(model, path):
     """ Serializes model to a file.
@@ -72,13 +92,17 @@ def save_model(model, path):
     path : str
         Path to save pickle file.
     """
-    # TODO: implement the function
-    pass
+    with open(path, "wb") as file:
+        pickle.dump(model, file)
+        
+
 
 def load_model(path):
     """ Loads pickle file from `path` and returns it."""
-    # TODO: implement the function
-    pass
+    
+    with open(path, "rb") as file:
+        model = pickle.load(file)
+    return model
 
 
 def performance_on_categorical_slice(
