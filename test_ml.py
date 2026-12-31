@@ -7,6 +7,12 @@ import ml.data
 
 @pytest.fixture
 def sample_processed_data():
+    """
+    Simple function to generate some data for unit testing, 
+    and process the data via ml.data.process_data().
+    Returns X, and y as data and labels respectively.
+    """
+
     data = pd.DataFrame(
         {
             "age": [29, 50],
