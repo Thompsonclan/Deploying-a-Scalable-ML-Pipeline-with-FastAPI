@@ -1,28 +1,82 @@
 import pytest
-# TODO: add necessary import
+import pandas as pd
+import ml.model
+import ml.data
+
+@pytest.fixture
+def sample_processed_data():
+    data = pd.DataFrame(
+        {
+            "age": [29, 50],
+            "workclass": ["Private", "Self-emp-not-inc"],
+            "fnlgt": [226802, 80001],
+            "education": ["Bachelors", "HS-grad"],
+            "education-num": [13, 9],
+            "marital-status": ["Married-civ-spouse", "Divorced"],
+            "occupation": ["Tech-support", "Adm-clerical"],
+            "relationship": ["Husband", "Unmarried"],
+            "race": ["White", "Black"],
+            "sex": ["Male", "Female"],
+            "capital-gain": [0, 1000],
+            "capital-loss": [500, 0],
+            "hours-per-week": [40, 40],
+            "native-country": ["United-States", "United-States"],
+            "salary": ["<=50K", ">50K"]
+        }
+    )
+
+    cat_features = [
+        "workclass",
+        "education",
+        "marital-status",
+        "occupation",
+        "relationship",
+        "race",
+        "sex",
+        "native-country"
+    ]
+
+    X, y, _, _ = process_data(
+        X=data,
+        categorical_features=cat_features,
+        label="salary",
+    )
+
+    return X, y
 
 # TODO: implement the first test. Change the function name and input as needed
-def test_one():
+def test_process_data(sample_processed_data):
     """
-    # add description for the first test
+    Test that process_data returns the expected shape.
     """
-    # Your code here
-    pass
+    X, y = sample_processed_data
+    assert isinstance(X, np.ndarray) and isinstance(y, np.ndarray)
+    assert len(X) == 2 and len(y) == 2
 
 
 # TODO: implement the second test. Change the function name and input as needed
-def test_two():
+def test_compute_model_metrics():
     """
-    # add description for the second test
+    Test that compute_model_metrics returns the expected
+    precision, recall, and fbeta scores for known labels and predictions.
     """
-    # Your code here
-    pass
+    y = [1, 0, 1, 1]
+    preds = [1, 0, 0, 1]
+
+    p, r, fbeta = compute_model_metrics(y, preds) 
+    
+    assert p == pytest.approx(1)
+    assert r == pytest.approx(0.6667)
+    assert fbeta == pytest.approx(0.8)
 
 
 # TODO: implement the third test. Change the function name and input as needed
-def test_three():
+def test_train_model(sample_processed_data):
     """
-    # add description for the third test
+    Test that train_model returns a fitted random forest classifier model 
     """
-    # Your code here
-    pass
+    X, y = sample_processed_data
+    model = train_model(X, y)
+
+    assert isinstance(model, RandomForestClassifier)
+    assert hasattr(model, "estimators_") and model.estimators_
