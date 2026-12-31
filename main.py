@@ -41,7 +41,7 @@ app = FastAPI()
 @app.get("/")
 async def get_root():
     """ Say hello!"""
-    return {"greeting": "Hello!"}
+    return {"greeting": "Hello from the API!"}
 
 
 # create a POST on a different path that does model inference
@@ -71,7 +71,6 @@ async def post_inference(data: Data):
         # do not need to pass lb as input
         X=data,
         categorical_features=cat_features,
-        label="salary",
         training=False,
         encoder=encoder
     )
