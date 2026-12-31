@@ -1,5 +1,7 @@
 import pytest
 import pandas as pd
+import numpy as np
+from sklearn.ensemble import RandomForestClassifier
 import ml.model
 import ml.data
 
@@ -36,7 +38,7 @@ def sample_processed_data():
         "native-country"
     ]
 
-    X, y, _, _ = process_data(
+    X, y, _, _ = ml.data.process_data(
         X=data,
         categorical_features=cat_features,
         label="salary",
@@ -63,10 +65,10 @@ def test_compute_model_metrics():
     y = [1, 0, 1, 1]
     preds = [1, 0, 0, 1]
 
-    p, r, fbeta = compute_model_metrics(y, preds) 
+    p, r, fbeta = ml.model.compute_model_metrics(y, preds) 
     
     assert p == pytest.approx(1)
-    assert r == pytest.approx(0.6667)
+    assert r == pytest.approx(0.666666666666667)
     assert fbeta == pytest.approx(0.8)
 
 
@@ -76,7 +78,7 @@ def test_train_model(sample_processed_data):
     Test that train_model returns a fitted random forest classifier model 
     """
     X, y = sample_processed_data
-    model = train_model(X, y)
+    model = ml.model.train_model(X, y)
 
     assert isinstance(model, RandomForestClassifier)
     assert hasattr(model, "estimators_") and model.estimators_
